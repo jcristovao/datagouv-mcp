@@ -6,7 +6,7 @@ authors = [{ name = "data.gouv.fr", email = "opendatateam@data.gouv.fr" }]
 readme = "README.md"
 requires-python = ">=3.13,<3.15"
 dependencies = [
-    "mcp>=1.25.0,<2",
+    "mcp>=2.4.0,<3",
     "niquests>=3.19.1",
     "numpy>=2.5.3",
     "openpyxl>=3.1.5",
@@ -28,10 +28,6 @@ dev = [
 ]
 
 [tool.setuptools_scm]
-
-[tool.ruff.lint]
-# Match CI: `ruff check --select I .` — default Ruff select does not include isort (I).
-extend-select = ["I"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

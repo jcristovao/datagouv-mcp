@@ -1,4 +1,4 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from helpers import datagouv_api_client, local_tabular_client, portal_text
 from helpers.logging import log_tool
@@ -25,7 +25,7 @@ def _next_step() -> str:
     )
 
 
-def register_list_dataset_resources_tool(mcp: FastMCP) -> None:
+def register_list_dataset_resources_tool(mcp: MCPServer) -> None:
     @mcp.tool(
         title="List dataset resources",
         annotations=READ_ONLY_EXTERNAL_API_TOOL,
@@ -93,4 +93,4 @@ def register_list_dataset_resources_tool(mcp: FastMCP) -> None:
             return "\n".join(content_parts)
 
         except Exception as e:  # noqa: BLE001
-            return f"Error: {str(e)}"
+            return f"Error: {e!s}"

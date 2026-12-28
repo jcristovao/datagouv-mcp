@@ -4,7 +4,7 @@ import io
 import re
 
 import pytest
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from niquests_mock import MockRouter
 from openpyxl import Workbook
 
@@ -47,7 +47,7 @@ class TestQueryRows:
         assert result["links"] == {}
 
     def test_reads_utf8_bom_comma_csv(self):
-        content = "﻿nome,valor\ncão,1\ngato,2\n".encode("utf-8")
+        content = "﻿nome,valor\ncão,1\ngato,2\n".encode()
         result = query_rows(content, "csv")
         assert result["data"] == [
             {"nome": "cão", "valor": "1"},
@@ -238,7 +238,7 @@ class TestFetchResourceData:
         monkeypatch.setenv("LOCAL_QUERY_CACHE_REVALIDATE_SECONDS", "0")
         niquests_mock.reset()
         niquests_mock.get(_FILE_URL).respond(
-            content="a;b\n1;2\n".encode(), headers={"ETag": '"v2"'}
+            content=b"a;b\n1;2\n", headers={"ETag": '"v2"'}
         )
         result = await local_tabular_client.fetch_resource_data(resource)
 
@@ -302,9 +302,9 @@ async def test_query_resource_data_tool_on_custom_instance(
     )
     niquests_mock.get(_FILE_URL).respond(content=_CSV)
 
-    app = FastMCP()
+    app = MCPServer()
     register_tools(app)
-    content, _ = await app.call_tool(
+    result = await app.call_tool(
         "query_resource_data",
         {
             "resource_id": _RID,
@@ -316,7 +316,7 @@ async def test_query_resource_data_tool_on_custom_instance(
             "page_size": 2,
         },
     )
-    text = content[0].text  # type: ignore
+    text = result.content[0].text  # type: ignore
 
     assert "Querying resource: municipios.csv" in text
     assert "no Tabular API on dados.gov.pt" in text

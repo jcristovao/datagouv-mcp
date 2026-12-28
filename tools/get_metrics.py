@@ -1,6 +1,6 @@
 import logging
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from helpers import datagouv_api_client, env_config, metrics_api_client
 from helpers.logging import MAIN_LOGGER_NAME, log_tool
@@ -9,7 +9,7 @@ from helpers.mcp_tool_defaults import READ_ONLY_EXTERNAL_API_TOOL
 logger = logging.getLogger(MAIN_LOGGER_NAME)
 
 
-def register_get_metrics_tool(mcp: FastMCP) -> None:
+def register_get_metrics_tool(mcp: MCPServer) -> None:
     @mcp.tool(
         title="Get usage metrics",
         annotations=READ_ONLY_EXTERNAL_API_TOOL,
@@ -105,7 +105,7 @@ def register_get_metrics_tool(mcp: FastMCP) -> None:
                         )
                 except Exception as e:  # noqa: BLE001
                     logger.error(f"Error fetching dataset metrics: {e}")
-                    content_parts.append(f"Error fetching dataset metrics: {str(e)}")
+                    content_parts.append(f"Error fetching dataset metrics: {e!s}")
 
                 if resource_id:
                     content_parts.append("")
@@ -165,10 +165,10 @@ def register_get_metrics_tool(mcp: FastMCP) -> None:
                         content_parts.append(f"{'Total':<12} {total_downloads:<15,}")
                 except Exception as e:  # noqa: BLE001
                     logger.error(f"Error fetching resource metrics: {e}")
-                    content_parts.append(f"Error fetching resource metrics: {str(e)}")
+                    content_parts.append(f"Error fetching resource metrics: {e!s}")
 
             return "\n".join(content_parts)
 
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.exception("Unexpected error in get_metrics")
-            return f"Error: {str(e)}"
+            return f"Error: {e!s}"

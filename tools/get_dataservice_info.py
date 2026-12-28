@@ -1,14 +1,14 @@
 from typing import Any
 
 import niquests
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from helpers import datagouv_api_client, env_config
 from helpers.logging import log_tool
 from helpers.mcp_tool_defaults import READ_ONLY_EXTERNAL_API_TOOL
 
 
-def register_get_dataservice_info_tool(mcp: FastMCP) -> None:
+def register_get_dataservice_info_tool(mcp: MCPServer) -> None:
     @mcp.tool(
         title="Get third-party API info",
         annotations=READ_ONLY_EXTERNAL_API_TOOL,
@@ -90,7 +90,7 @@ def register_get_dataservice_info_tool(mcp: FastMCP) -> None:
             if status == 404:
                 return f"Error: Third-party API not found (dataservice_id='{dataservice_id}')."
             if status is not None:
-                return f"Error: HTTP {status} - {str(e)}"
-            return f"Error: {str(e)}"
+                return f"Error: HTTP {status} - {e!s}"
+            return f"Error: {e!s}"
         except Exception as e:  # noqa: BLE001
-            return f"Error: {str(e)}"
+            return f"Error: {e!s}"
