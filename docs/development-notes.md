@@ -38,7 +38,7 @@ New helpers:
 
 **Portal-neutral wording.**
 - `search_datasets`, `search_dataservices` and `search_organizations` use `{portal}` in their docstrings.
-- The FastMCP server name is `f"{portal} MCP server"`.
+- The `MCPServer` name is `f"{portal} MCP server"`.
 - With the default config, the full `list_tools()` output (names, descriptions, input schemas, annotations) is
   **byte-identical** to upstream for both `prod` and `demo`. I checked this by dumping the listing as JSON before
   and after the change and comparing the files with `cmp`.

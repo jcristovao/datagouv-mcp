@@ -6,7 +6,7 @@ import re
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from niquests_mock import MockRouter
 
 from helpers import catalog_mirror, catalog_search
@@ -225,10 +225,10 @@ class TestSearch:
 
 class TestSearchDatasetsTool:
     async def _call(self, query: str) -> str:
-        app = FastMCP()
+        app = MCPServer()
         register_tools(app)
-        content, _ = await app.call_tool("search_datasets", {"query": query})
-        return content[0].text  # type: ignore
+        result = await app.call_tool("search_datasets", {"query": query})
+        return result.content[0].text  # type: ignore
 
     async def test_answers_from_the_local_copy(self, niquests_mock: MockRouter):
         _write_mirror(_DATASETS)
@@ -242,7 +242,7 @@ class TestSearchDatasetsTool:
 
     async def test_description_matches_the_search_in_use(self):
         async def description() -> str:
-            app = FastMCP()
+            app = MCPServer()
             register_tools(app)
             tools = {tool.name: tool for tool in await app.list_tools()}
             return tools["search_datasets"].description or ""

@@ -5,7 +5,7 @@ import json
 import niquests
 import numpy as np
 import pytest
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from niquests_mock import MockRouter
 
 from helpers import catalog_mirror, catalog_search, catalog_semantic, embeddings_client
@@ -223,12 +223,12 @@ class TestHybridSearch:
         assert result["total"] == 0
 
     async def test_tool_output_and_description(self):
-        app = FastMCP()
+        app = MCPServer()
         register_tools(app)
         tools = {tool.name: tool for tool in await app.list_tools()}
         assert "by meaning" in (tools["search_datasets"].description or "")
-        content, _ = await app.call_tool("search_datasets", {"query": "earthquakes"})
-        text = content[0].text  # type: ignore
+        result = await app.call_tool("search_datasets", {"query": "earthquakes"})
+        text = result.content[0].text  # type: ignore
         assert "1. Risco de Sismos" in text
         assert "ranked by keywords and meaning" in text
 

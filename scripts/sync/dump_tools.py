@@ -15,11 +15,11 @@ tree = os.path.abspath(sys.argv[1])
 os.chdir(tree)
 sys.path.insert(0, tree)
 
-from mcp.server.fastmcp import FastMCP  # noqa: E402
+from mcp.server.mcpserver import MCPServer
 
-from tools import register_tools  # noqa: E402
+from tools import register_tools
 
-app = FastMCP()
+app = MCPServer()
 register_tools(app)
 tools = asyncio.run(app.list_tools())
 print(

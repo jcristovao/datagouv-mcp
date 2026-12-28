@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import TextContent
 from niquests_mock import MockRouter
 
@@ -14,8 +14,8 @@ _RID = "11111111-1111-1111-1111-111111111111"
 _DID = "22222222-2222-2222-2222-222222222222"
 
 
-def _make_mcp() -> FastMCP:
-    app = FastMCP()
+def _make_mcp() -> MCPServer:
+    app = MCPServer()
     register_tools(app)
     return app
 
@@ -35,7 +35,7 @@ def no_local_query(custom_instance, monkeypatch):
     monkeypatch.setenv("LOCAL_QUERY_MAX_BYTES", "0")
 
 
-async def _tools_by_name(app: FastMCP) -> dict:
+async def _tools_by_name(app: MCPServer) -> dict:
     return {tool.name: tool for tool in await app.list_tools()}
 
 
@@ -126,9 +126,9 @@ async def test_get_resource_info_skips_unavailable_satellites(
         re.compile(rf"https://dados\.gov\.pt/api/1/datasets/{_DID}/")
     ).respond(json={"id": _DID, "title": "Contratos públicos"})
 
-    content, _ = await _make_mcp().call_tool("get_resource_info", {"resource_id": _RID})
-    assert isinstance(content[0], TextContent)  # type: ignore
-    text = content[0].text  # type: ignore
+    result = await _make_mcp().call_tool("get_resource_info", {"resource_id": _RID})
+    assert isinstance(result.content[0], TextContent)  # type: ignore
+    text = result.content[0].text  # type: ignore
 
     assert "Resource Information: contratos.csv" in text
     assert "Dataset: Contratos públicos" in text
@@ -148,8 +148,8 @@ async def test_get_resource_info_says_if_file_can_be_queried(
             "dataset_id": None,
         }
     )
-    content, _ = await _make_mcp().call_tool("get_resource_info", {"resource_id": _RID})
-    text = content[0].text  # type: ignore
+    result = await _make_mcp().call_tool("get_resource_info", {"resource_id": _RID})
+    text = result.content[0].text  # type: ignore
     assert "✅ Can be queried with query_resource_data (csv file)" in text
     assert "Tabular API" not in text
     assert len(niquests_mock.calls) == 1

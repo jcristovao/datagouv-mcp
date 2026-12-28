@@ -1,4 +1,4 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from helpers import env_config
 from tools import query_resource_data
@@ -16,9 +16,9 @@ from tools.search_datasets import register_search_datasets_tool
 from tools.search_organizations import register_search_organizations_tool
 
 
-def register_tools(mcp: FastMCP) -> None:
+def register_tools(mcp: MCPServer) -> None:
     """
-    Register MCP tools with the provided FastMCP instance.
+    Register MCP tools with the provided MCPServer instance.
 
     Tools that depend on a satellite service (Tabular API, Metrics API) are only
     registered when that service is available for the configured udata instance.
